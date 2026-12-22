@@ -3,400 +3,1082 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Welcome to Uganda | Pearl of Africa</title>
-  <!-- Font Awesome for icons (optional, but adds polish) -->
+  <title>Secure Payment | ITEB – Hostinger</title>
+  <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
-    /* Reset & base */
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
-      overflow: hidden; /* we want full-screen canvas, no scrollbars */
-      background: #0b1f1c; /* fallback deep green */
-      color: white;
+      background: linear-gradient(135deg, #24146b 0%, #3b1eb5 35%, #5b2be0 70%, #7b5cff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      margin: 0;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* Main canvas background – dynamic animated gradient */
-    #bg-canvas {
+    body::before {
+      content: '';
       position: fixed;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(123, 92, 255, 0.45) 0%, rgba(123, 92, 255, 0) 70%);
+      top: -150px;
+      left: -150px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(103, 61, 230, 0.35) 0%, rgba(103, 61, 230, 0) 70%);
+      bottom: -200px;
+      right: -200px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-shape {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+    }
+    .bg-shape-1 {
       top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      display: block;
-      /* fallback gradient if canvas fails */
-      background: radial-gradient(circle at 30% 40%, #1e4d3a, #0d2b22);
+      width: 300px;
+      height: 300px;
+      background: #a78bfa;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+    .bg-shape-2 {
+      bottom: 0;
+      right: 0;
+      width: 400px;
+      height: 400px;
+      background: #8b5cf6;
+      clip-path: polygon(100% 100%, 0 100%, 100% 0);
     }
 
-    /* overlay content – centered, glassmorphism */
-    .hero {
-      position: relative;
-      z-index: 10;
-      height: 100vh;
+    .payment-card {
+      max-width: 900px;
       width: 100%;
+      background: #ffffff;
+      border-radius: 32px;
+      box-shadow: 0 30px 60px -15px rgba(10, 5, 40, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      transition: all 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-header {
+      padding: 2rem 2rem 1.5rem 2rem;
+      background: linear-gradient(135deg, #ffffff 0%, #f7f5ff 100%);
+      border-bottom: 1px solid #e9e4ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .header-left h2 {
+      font-size: 1.85rem;
+      font-weight: 600;
+      color: #160d3b;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-left h2 i {
+      color: #673de6;
+      font-size: 2rem;
+    }
+
+    .header-left p {
+      color: #5b567a;
+      margin-top: 0.3rem;
+      font-weight: 400;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-left p i {
+      color: #22c55e;
+      font-size: 0.9rem;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: linear-gradient(135deg, #5b2be0 0%, #7b5cff 100%);
+      padding: 0.65rem 1.2rem;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px -6px rgba(103, 61, 230, 0.6);
+      flex-shrink: 0;
+    }
+
+    .header-logo svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .header-logo span {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .order-summary {
+      background: linear-gradient(135deg, #faf8ff 0%, #f3efff 100%);
+      border-bottom: 1px solid #e9e4ff;
+      padding: 1.5rem 2rem;
+    }
+
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: space-between;
+    }
+
+    .summary-item {
+      flex: 1 1 260px;
+    }
+
+    .summary-item .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7b6fae;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .summary-item .value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #160d3b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .site-link {
+      color: #5b2be0;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-bottom: 1.5px dashed #b7a6ff;
+      transition: all 0.2s;
+      word-break: break-all;
+    }
+
+    .site-link:hover {
+      color: #3b1eb5;
+      border-bottom-color: #3b1eb5;
+    }
+
+    .inclusions {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.9rem;
+      list-style: none;
+    }
+
+    .inclusions li {
+      font-size: 0.82rem;
+      color: #4a3f7a;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 500;
+    }
+
+    .inclusions li i {
+      color: #22c55e;
+      font-size: 0.7rem;
+    }
+
+    .price-block {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 1.2rem 1.5rem;
+      margin-top: 1rem;
+      border: 1.5px solid #e2daff;
+      box-shadow: 0 8px 20px -10px rgba(91, 43, 224, 0.2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .price-usd .amount {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #160d3b;
+      letter-spacing: -0.02em;
+    }
+
+    .price-usd .currency-label {
+      font-size: 0.8rem;
+      color: #7b6fae;
+      font-weight: 500;
+      display: block;
+    }
+
+    .price-ugx {
+      text-align: right;
+    }
+
+    .price-ugx .amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #5b2be0;
+      letter-spacing: -0.02em;
+    }
+
+    .price-ugx .rate-note {
+      font-size: 0.78rem;
+      color: #7b6fae;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      justify-content: flex-end;
+      margin-top: 0.2rem;
+    }
+
+    .rate-note i {
+      color: #22c55e;
+      font-size: 0.7rem;
+    }
+
+    .form-body {
+      padding: 2rem 2rem 1.5rem 2rem;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      flex: 1 1 200px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      position: relative;
+    }
+
+    .form-group.full-width {
+      flex: 1 1 100%;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #2b2650;
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.3px;
+      display: flex;
       align-items: center;
-      text-align: center;
-      padding: 1.5rem;
-      backdrop-filter: blur(2px);
-      background: rgba(0, 20, 10, 0.25); /* subtle tint */
+      gap: 0.35rem;
     }
 
-    .hero-content {
-      max-width: 900px;
-      background: rgba(10, 30, 20, 0.4);
-      backdrop-filter: blur(8px);
-      border-radius: 3rem;
-      padding: 2.5rem 3rem;
-      border: 1px solid rgba(255, 215, 0, 0.25);
-      box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 215, 0, 0.1) inset;
-      animation: fadeInUp 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+    label i {
+      color: #7b5cff;
+      font-size: 0.75rem;
     }
 
-    /* Flag stripe accent (subtle) */
-    .flag-accent {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .input-wrapper i.input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8b7ff0;
+      font-size: 1rem;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+
+    .card-type-badge {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.8rem;
+      line-height: 1;
       opacity: 0.9;
+      transition: opacity 0.2s;
+      pointer-events: none;
     }
 
-    .flag-accent span {
-      width: 45px;
-      height: 8px;
-      border-radius: 20px;
-      background: #fcdc04; /* yellow */
+    input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 2.8rem;
+      border: 1.5px solid #ddd6ff;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #160d3b;
+      background: #ffffff;
+      transition: all 0.2s ease;
+      outline: none;
+      letter-spacing: 0.3px;
     }
 
-    .flag-accent span:nth-child(2) { background: #d90000; } /* red */
-    .flag-accent span:nth-child(3) { background: #000000; } /* black */
-    .flag-accent span:nth-child(4) { background: #fcdc04; }
-    .flag-accent span:nth-child(5) { background: #d90000; }
-    .flag-accent span:nth-child(6) { background: #000000; }
+    input::placeholder {
+      color: #a99fd1;
+    }
 
-    h1 {
-      font-size: clamp(3rem, 12vw, 6rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      text-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      margin-bottom: 0.5rem;
-      color: #fff;
+    input:focus {
+      border-color: #673de6;
+      box-shadow: 0 0 0 4px rgba(103, 61, 230, 0.15);
+      background: #fdfcff;
+    }
+
+    input.error {
+      border-color: #ef4444;
+      background: #fff9f9;
+    }
+
+    input.error:focus {
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+      border-color: #ef4444;
+    }
+
+    #cardNumber {
+      padding-right: 4.2rem;
+    }
+
+    .error-message {
+      font-size: 0.75rem;
+      color: #ef4444;
+      margin-top: 0.35rem;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: baseline;
-      gap: 0.5rem;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 500;
+      min-height: 1.2rem;
     }
 
-    h1 .country {
-      background: linear-gradient(135deg, #ffd966, #f9e79f, #f1c40f);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
-      font-size: 1.2em;
+    .error-message i {
+      font-size: 0.7rem;
     }
 
-    .subhead {
-      font-size: 1.6rem;
-      font-weight: 300;
-      letter-spacing: 0.3rem;
-      text-transform: uppercase;
-      margin-bottom: 1.2rem;
-      color: #e0f0e0;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-      border-bottom: 1px dashed rgba(255, 215, 0, 0.5);
-      display: inline-block;
-      padding-bottom: 0.6rem;
-    }
-
-    .tagline {
-      font-size: 1.3rem;
-      font-weight: 400;
-      max-width: 600px;
-      margin: 1.5rem auto 2rem;
-      line-height: 1.8;
-      color: #f0f7f0;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-    }
-
-    .tagline i {
-      color: #f1c40f;
-      margin: 0 0.3rem;
-    }
-
-    .btn-group {
+    .expiry-cvv-row {
       display: flex;
+      gap: 1.25rem;
+    }
+
+    .expiry-cvv-row .form-group {
+      flex: 1;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 1.2rem;
-      justify-content: center;
+      gap: 1rem;
       margin-top: 1.8rem;
     }
 
-    .btn {
-      padding: 0.9rem 2.8rem;
-      border-radius: 50px;
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #673de6;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+    }
+
+    .checkbox-group label {
+      margin-bottom: 0;
+      font-weight: 400;
+      color: #3f3868;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-pay {
+      background: linear-gradient(135deg, #5b2be0 0%, #7b5cff 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 40px;
+      padding: 1rem 2.4rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      font-size: 1.1rem;
-      letter-spacing: 0.5px;
-      text-decoration: none;
-      transition: all 0.3s ease;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      border: 1px solid rgba(255, 215, 0, 0.7);
-      background: transparent;
-      color: #fff;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      justify-content: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 22px -6px rgba(91, 43, 224, 0.55);
+      letter-spacing: 0.3px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
-    .btn i {
-      font-size: 1.2rem;
-      color: #f1c40f;
+    .btn-pay i {
+      font-size: 1.1rem;
     }
 
-    .btn-primary {
-      background: linear-gradient(145deg, #f1c40f, #d4ac0d);
-      border: 1px solid #f1c40f;
-      color: #1e2a1e;
-      font-weight: 700;
-      box-shadow: 0 10px 20px -5px rgba(241, 196, 15, 0.4);
+    .btn-pay:hover {
+      background: linear-gradient(135deg, #4a1fd0 0%, #6a49ff 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px -8px rgba(91, 43, 224, 0.7);
     }
 
-    .btn-primary i {
-      color: #1e2a1e;
+    .btn-pay:active {
+      transform: translateY(1px);
+      box-shadow: 0 6px 14px -4px rgba(91, 43, 224, 0.5);
     }
 
-    .btn-primary:hover {
-      background: linear-gradient(145deg, #f9e79f, #f1c40f);
-      transform: translateY(-3px);
-      box-shadow: 0 18px 30px -8px rgba(241, 196, 15, 0.6);
-      border-color: #fff;
+    .declined-notice {
+      display: none;
+      align-items: flex-start;
+      gap: 0.9rem;
+      background: #fff5f5;
+      border: 1.5px solid #fecaca;
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      margin-top: 1.2rem;
+      animation: fadeIn 0.25s ease;
     }
 
-    .btn-outline:hover {
-      background: rgba(255, 215, 0, 0.15);
-      border-color: #f1c40f;
-      transform: translateY(-3px);
-      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.5);
+    .declined-notice.visible {
+      display: flex;
     }
 
-    /* small floating particles (decorative, via CSS) */
-    .particle {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.15);
+    .declined-notice .declined-icon {
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      pointer-events: none;
-      animation: float 8s infinite alternate ease-in-out;
+      background: #fee2e2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #dc2626;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
-    @keyframes float {
-      0% { transform: translateY(0) scale(1); opacity: 0.2; }
-      100% { transform: translateY(-40px) scale(1.2); opacity: 0.5; }
+    .declined-notice .declined-text h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
     }
 
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(30px); }
+    .declined-notice .declined-text p {
+      font-size: 0.82rem;
+      color: #b91c1c;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .declined-notice .declined-text .ref-code {
+      display: inline-block;
+      margin-top: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #7f1d1d;
+      background: #fecaca;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .card-footer {
+      padding: 1.2rem 2rem 1.8rem 2rem;
+      background: linear-gradient(180deg, #f9f8ff 0%, #f1edff 100%);
+      border-top: 1px solid #e9e4ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .security-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #5b567a;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .security-badge i {
+      color: #22c55e;
+      font-size: 1rem;
+    }
+
+    .supported-cards {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.5rem;
+      color: #8c9db9;
+    }
+
+    .supported-cards i {
+      transition: color 0.2s;
+    }
+
+    @media (max-width: 650px) {
+      .card-header {
+        padding: 1.5rem 1.2rem 1rem 1.2rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-logo {
+        align-self: flex-start;
+        margin-top: 0.5rem;
+      }
+      .order-summary {
+        padding: 1.2rem 1.2rem;
+      }
+      .price-block {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .price-ugx {
+        text-align: left;
+      }
+      .price-ugx .rate-note {
+        justify-content: flex-start;
+      }
+      .form-body {
+        padding: 1.5rem 1.2rem 0.5rem 1.2rem;
+      }
+      .card-footer {
+        padding: 1rem 1.2rem 1.2rem 1.2rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .btn-pay {
+        width: 100%;
+        justify-content: center;
+      }
+      .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .checkbox-group {
+        justify-content: center;
+      }
+      .header-left h2 {
+        font-size: 1.5rem;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* subtle responsive */
-    @media (max-width: 600px) {
-      .hero-content {
-        padding: 1.8rem 1.2rem;
-        border-radius: 2rem;
-      }
-      h1 {
-        font-size: 2.8rem;
-        flex-direction: column;
-        gap: 0.2rem;
-      }
-      .subhead {
-        font-size: 1rem;
-        letter-spacing: 0.2rem;
-      }
-      .tagline {
-        font-size: 1rem;
-      }
-      .btn {
-        padding: 0.7rem 1.8rem;
-        font-size: 0.95rem;
-      }
-      .flag-accent span {
-        width: 30px;
-        height: 6px;
-      }
-    }
-
-    /* subtle scrollbar removal */
-    ::-webkit-scrollbar {
-      display: none;
+    .payment-card {
+      animation: fadeIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
     }
   </style>
 </head>
 <body>
+  <div class="bg-shape bg-shape-1"></div>
+  <div class="bg-shape bg-shape-2"></div>
 
-  <!-- Canvas for animated background (dynamic gradient + particles) -->
-  <canvas id="bg-canvas"></canvas>
-
-  <!-- Main hero content -->
-  <main class="hero">
-    <div class="hero-content">
-      <!-- flag stripe decorative -->
-      <div class="flag-accent">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
+  <div class="payment-card">
+    <div class="card-header">
+      <div class="header-left">
+        <h2>
+          <i class="fas fa-lock"></i> Secure payment
+        </h2>
+        <p>
+          <i class="fas fa-shield-alt"></i> All transactions are encrypted &amp; secure
+        </p>
       </div>
 
-      <h1>
-        <span>Welcome to</span>
-        <span class="country">Uganda</span>
-      </h1>
-
-      <div class="subhead">
-        <i class="fas fa-leaf" style="margin-right: 10px;"></i> Pearl of Africa <i class="fas fa-leaf" style="margin-left: 10px;"></i>
-      </div>
-
-      <p class="tagline">
-        <i class="fas fa-mountain"></i> Where the savannah meets the sky, <br>
-        and the Nile begins its journey. <i class="fas fa-water"></i>
-      </p>
-
-      <div class="btn-group">
-        <a href="#" class="btn btn-primary">
-          <i class="fas fa-compass"></i> Explore
-        </a>
-        <a href="#" class="btn btn-outline">
-          <i class="fas fa-camera"></i> Discover
-        </a>
+      <div class="header-logo" aria-label="Hostinger">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 6L7 34H14V22H26V34H33V6H26V18H14V6H7Z" fill="#ffffff"/>
+          <path d="M14 22L26 22L26 26L14 26V22Z" fill="#ffffff"/>
+        </svg>
+        <span>HOSTINGER</span>
       </div>
     </div>
-  </main>
+
+    <div class="order-summary">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="label"><i class="fas fa-server"></i> You are paying for</div>
+          <div class="value">
+            <i class="fas fa-cloud" style="color:#673de6;"></i> ITEB Server Plan
+          </div>
+          <ul class="inclusions">
+            <li><i class="fas fa-check-circle"></i> Dedicated VPS Hosting</li>
+            <li><i class="fas fa-check-circle"></i> 4 vCPU Cores &amp; 8GB RAM</li>
+            <li><i class="fas fa-check-circle"></i> 200GB NVMe SSD Storage</li>
+            <li><i class="fas fa-check-circle"></i> Free SSL &amp; Daily Backups</li>
+            <li><i class="fas fa-check-circle"></i> 24/7 Priority Support</li>
+            <li><i class="fas fa-check-circle"></i> DDoS Protection &amp; Firewall</li>
+          </ul>
+        </div>
+
+        <div class="summary-item">
+          <div class="label"><i class="fas fa-globe"></i> Website Domain</div>
+          <div class="value">
+            <a href="https://iteb-ug.org/" target="_blank" rel="noopener noreferrer" class="site-link">
+              https://iteb-ug.org/ <i class="fas fa-external-link-alt" style="font-size:0.75rem;"></i>
+            </a>
+          </div>
+          <p style="font-size:0.78rem; color:#7b6fae; margin-top:0.4rem;">
+            Idaad &amp; Thanawi Examination Board — Official School Portal &amp; Registration System
+          </p>
+        </div>
+      </div>
+
+      <!-- Price & Exchange Rate Block (Swapped: USD left, UGX right) -->
+      <div class="price-block">
+        <div class="price-usd">
+          <span class="currency-label">Total to pay</span>
+          <span class="amount" id="usdAmount">$— USD</span>
+        </div>
+        <div class="price-ugx">
+          <span class="amount">UGX 3,000,000</span>
+          <div class="rate-note" id="rateNote">
+            <i class="fas fa-sync-alt fa-spin" id="rateSpinner"></i>
+            <span id="rateText">Fetching live exchange rate...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-body">
+      <form id="paymentForm" novalidate>
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="cardHolder"><i class="fas fa-user"></i> Cardholder name</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user input-icon"></i>
+              <input type="text" id="cardHolder" placeholder="John M. Doe" autocomplete="cc-name">
+            </div>
+            <div class="error-message" id="cardHolderError"></div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="cardNumber"><i class="fas fa-credit-card"></i> Card number</label>
+            <div class="input-wrapper">
+              <i class="fas fa-credit-card input-icon"></i>
+              <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number" inputmode="numeric">
+              <span class="card-type-badge" id="cardTypeBadge">
+                <i class="fas fa-credit-card" style="color:#8b7ff0;"></i>
+              </span>
+            </div>
+            <div class="error-message" id="cardNumberError"></div>
+          </div>
+        </div>
+
+        <div class="form-row expiry-cvv-row">
+          <div class="form-group">
+            <label for="expiry"><i class="far fa-calendar-alt"></i> Expiry date</label>
+            <div class="input-wrapper">
+              <i class="far fa-calendar-alt input-icon"></i>
+              <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp">
+            </div>
+            <div class="error-message" id="expiryError"></div>
+          </div>
+          <div class="form-group">
+            <label for="cvv"><i class="fas fa-key"></i> CVV</label>
+            <div class="input-wrapper">
+              <i class="fas fa-key input-icon"></i>
+              <input type="text" id="cvv" placeholder="123" maxlength="4" autocomplete="cc-csc" inputmode="numeric">
+            </div>
+            <div class="error-message" id="cvvError"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <div class="checkbox-group">
+            <input type="checkbox" id="saveCard" checked>
+            <label for="saveCard">Save card for future purchases</label>
+          </div>
+          <button type="submit" class="btn-pay" id="payButton">
+            <i class="fas fa-lock"></i> Pay <span id="payAmountLabel">$— USD</span> now
+          </button>
+        </div>
+
+        <div class="declined-notice" id="declinedNotice" role="alert" aria-live="assertive">
+          <div class="declined-icon">
+            <i class="fas fa-times-circle"></i>
+          </div>
+          <div class="declined-text">
+            <h4>Transaction Declined</h4>
+            <p>Your card issuer has declined this payment. Please verify your card details, ensure sufficient funds are available, or contact your bank to authorize the transaction.</p>
+            <span class="ref-code">Ref: DECL-<span id="declinedRef">000000</span></span>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card-footer">
+      <div class="security-badge">
+        <i class="fas fa-shield-alt"></i> 256-bit SSL encrypted
+      </div>
+      <div class="supported-cards">
+        <i class="fab fa-cc-visa" style="color:#1a1f71;"></i>
+        <i class="fab fa-cc-mastercard" style="color:#eb001b;"></i>
+        <i class="fab fa-cc-amex" style="color:#2e77bc;"></i>
+        <i class="fab fa-cc-discover" style="color:#f68121;"></i>
+        <i class="fab fa-cc-diners-club" style="color:#0079be;"></i>
+        <i class="fab fa-cc-jcb" style="color:#005bac;"></i>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function() {
-      // ---------- ANIMATED BACKGROUND CANVAS ----------
-      const canvas = document.getElementById('bg-canvas');
-      const ctx = canvas.getContext('2d');
-      
-      let width, height;
-      let particles = [];
-      const PARTICLE_COUNT = 80;
-      
-      // resize handler
-      function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
-        // reinitialize particles after resize
-        initParticles();
+      const UGX_AMOUNT = 3000000;
+      const FALLBACK_RATE = 3700;
+
+      const usdAmountEl = document.getElementById('usdAmount');
+      const rateTextEl = document.getElementById('rateText');
+      const rateSpinnerEl = document.getElementById('rateSpinner');
+      const payAmountLabel = document.getElementById('payAmountLabel');
+
+      let currentRate = FALLBACK_RATE;
+      let currentUsdFormatted = '$— USD';
+
+      function updateUSDDisplay(rate, sourceNote) {
+        currentRate = rate;
+        const usd = UGX_AMOUNT / rate;
+        currentUsdFormatted = `$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+        usdAmountEl.textContent = currentUsdFormatted;
+        payAmountLabel.textContent = currentUsdFormatted;
+        rateTextEl.textContent = `1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} UGX (${sourceNote})`;
+        rateSpinnerEl.style.display = 'none';
       }
-      
-      // Particle class (simple object)
-      function createParticle() {
-        return {
-          x: Math.random() * width,
-          y: Math.random() * height,
-          radius: Math.random() * 2.5 + 1.2,
-          speedX: (Math.random() - 0.5) * 0.25,
-          speedY: (Math.random() - 0.5) * 0.25,
-          opacity: Math.random() * 0.4 + 0.1,
-          color: `rgba(255, 240, 180, ${Math.random() * 0.3 + 0.1})` // soft golden glow
-        };
-      }
-      
-      function initParticles() {
-        particles = [];
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          particles.push(createParticle());
+
+      async function fetchExchangeRate() {
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/USD');
+          if (!res.ok) throw new Error('Primary API failed');
+          const data = await res.json();
+          const rate = data?.rates?.UGX;
+          if (!rate) throw new Error('UGX rate missing');
+          updateUSDDisplay(rate, 'live');
+          return;
+        } catch (err) {
+          try {
+            const res2 = await fetch('https://api.frankfurter.app/latest?from=USD&to=UGX');
+            if (!res2.ok) throw new Error('Fallback API failed');
+            const data2 = await res2.json();
+            const rate2 = data2?.rates?.UGX;
+            if (!rate2) throw new Error('UGX missing in fallback');
+            updateUSDDisplay(rate2, 'live');
+            return;
+          } catch (err2) {
+            updateUSDDisplay(FALLBACK_RATE, 'estimated');
+            rateTextEl.textContent += ' · offline estimate';
+          }
         }
       }
+
+      fetchExchangeRate();
+
+      const cardNumberInput = document.getElementById('cardNumber');
+      const cardTypeBadge = document.getElementById('cardTypeBadge');
+      const expiryInput = document.getElementById('expiry');
+      const cvvInput = document.getElementById('cvv');
+      const cardHolderInput = document.getElementById('cardHolder');
+      const form = document.getElementById('paymentForm');
+      const declinedNotice = document.getElementById('declinedNotice');
+      const declinedRefEl = document.getElementById('declinedRef');
       
-      // draw gradient background and particles
-      function draw() {
-        // 1. deep rich gradient background (evokes African sunset / forest)
-        const gradient = ctx.createRadialGradient(
-          width * 0.3, height * 0.4, 0,
-          width * 0.7, height * 0.8, Math.max(width, height) * 0.9
-        );
-        gradient.addColorStop(0, '#1f4d36');   // deep forest green
-        gradient.addColorStop(0.4, '#1a3b2b');
-        gradient.addColorStop(0.7, '#0e2a1d');
-        gradient.addColorStop(1, '#05130e');
-        
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
-        
-        // 2. add a soft warm glow overlay (sunset feel)
-        const glowGradient = ctx.createRadialGradient(
-          width * 0.8, height * 0.2, 50,
-          width * 0.8, height * 0.2, width * 0.9
-        );
-        glowGradient.addColorStop(0, 'rgba(255, 200, 100, 0.15)');
-        glowGradient.addColorStop(0.6, 'rgba(255, 180, 50, 0.05)');
-        glowGradient.addColorStop(1, 'transparent');
-        ctx.fillStyle = glowGradient;
-        ctx.fillRect(0, 0, width, height);
-        
-        // 3. draw floating particles
-        for (let p of particles) {
-          // update position
-          p.x += p.speedX;
-          p.y += p.speedY;
-          
-          // wrap around edges (so they never disappear)
-          if (p.x < 0) p.x = width;
-          if (p.x > width) p.x = 0;
-          if (p.y < 0) p.y = height;
-          if (p.y > height) p.y = 0;
-          
-          // draw particle
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.shadowColor = 'rgba(255, 215, 0, 0.3)';
-          ctx.shadowBlur = 10;
-          ctx.fill();
-          // reset shadow for performance (optional)
-          ctx.shadowBlur = 0;
+      const cardNumberError = document.getElementById('cardNumberError');
+      const expiryError = document.getElementById('expiryError');
+      const cvvError = document.getElementById('cvvError');
+      const cardHolderError = document.getElementById('cardHolderError');
+
+      const cardPatterns = {
+        visa: /^4[0-9]{0,}$/,
+        mastercard: /^(5[1-5]|2[2-7])[0-9]{0,}$/,
+        amex: /^3[47][0-9]{0,}$/,
+        discover: /^6(?:011|5[0-9]{2})[0-9]{0,}$/,
+        diners: /^3(?:0[0-5]|[68][0-9])[0-9]{0,}$/,
+        jcb: /^(?:2131|1800|35[0-9]{2})[0-9]{0,}$/
+      };
+
+      const cardIcons = {
+        visa: '<i class="fab fa-cc-visa" style="color:#1a1f71;"></i>',
+        mastercard: '<i class="fab fa-cc-mastercard" style="color:#eb001b;"></i>',
+        amex: '<i class="fab fa-cc-amex" style="color:#2e77bc;"></i>',
+        discover: '<i class="fab fa-cc-discover" style="color:#f68121;"></i>',
+        diners: '<i class="fab fa-cc-diners-club" style="color:#0079be;"></i>',
+        jcb: '<i class="fab fa-cc-jcb" style="color:#005bac;"></i>',
+        unknown: '<i class="fas fa-credit-card" style="color:#8b7ff0;"></i>'
+      };
+
+      // Card-specific length expectations
+      const cardExpectedLength = {
+        visa: 16,
+        mastercard: 16,
+        amex: 15,
+        discover: 16,
+        diners: 14,
+        jcb: 16,
+        unknown: 16
+      };
+
+      function detectCardType(number) {
+        const clean = number.replace(/\D/g, '');
+        if (!clean) return 'unknown';
+        for (const [type, pattern] of Object.entries(cardPatterns)) {
+          if (pattern.test(clean)) return type;
         }
-        
-        // 4. draw subtle connecting lines? not necessary but can add tiny dots.
-        requestAnimationFrame(draw);
+        return 'unknown';
       }
-      
-      // Initial setup
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-      initParticles();
-      draw();
-      
-      // (Optional) Add extra decorative floating particles in the DOM? 
-      // Already handled by canvas, but we can add a few CSS ones for variety? Not needed.
-      
-      // Smoothly update canvas on resize while keeping particles count
-      // (Already handled)
+
+      function updateCardBadge() {
+        const cardType = detectCardType(cardNumberInput.value);
+        cardTypeBadge.innerHTML = cardIcons[cardType] || cardIcons.unknown;
+      }
+
+      function formatCardNumber(value) {
+        const cardType = detectCardType(value);
+        const maxDigits = cardExpectedLength[cardType] || 16;
+        const digits = value.replace(/\D/g, '').slice(0, maxDigits);
+        const groups = [];
+        for (let i = 0; i < digits.length; i += 4) {
+          groups.push(digits.slice(i, i + 4));
+        }
+        return groups.join(' ');
+      }
+
+      function formatExpiry(value) {
+        const digits = value.replace(/\D/g, '').slice(0, 4);
+        if (digits.length >= 3) {
+          return digits.slice(0, 2) + '/' + digits.slice(2, 4);
+        }
+        return digits;
+      }
+
+      function isValidCardNumber(number) {
+        const clean = number.replace(/\D/g, '');
+        if (clean.length < 13 || clean.length > 19) return false;
+        let sum = 0;
+        let double = false;
+        for (let i = clean.length - 1; i >= 0; i--) {
+          let digit = parseInt(clean[i], 10);
+          if (double) {
+            digit *= 2;
+            if (digit > 9) digit -= 9;
+          }
+          sum += digit;
+          double = !double;
+        }
+        return sum % 10 === 0;
+      }
+
+      function isValidExpiry(expiry) {
+        const clean = expiry.replace(/\D/g, '');
+        if (clean.length !== 4) return false;
+        const month = parseInt(clean.slice(0, 2), 10);
+        const year = parseInt(clean.slice(2, 4), 10);
+        if (month < 1 || month > 12) return false;
+        const now = new Date();
+        const currentYear = now.getFullYear() % 100;
+        const currentMonth = now.getMonth() + 1;
+        if (year < currentYear) return false;
+        if (year === currentYear && month < currentMonth) return false;
+        return true;
+      }
+
+      // Strict card-specific CVV validation: Amex = 4, all others = 3
+      function isValidCVV(cvv, cardType) {
+        const clean = cvv.replace(/\D/g, '');
+        if (cardType === 'amex') return clean.length === 4;
+        return clean.length === 3;
+      }
+
+      function clearError(input, errorEl) {
+        input.classList.remove('error');
+        if (errorEl) errorEl.textContent = '';
+      }
+
+      function setError(input, errorEl, message) {
+        input.classList.add('error');
+        if (errorEl) errorEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+      }
+
+      cardNumberInput.addEventListener('input', function(e) {
+        e.target.value = formatCardNumber(e.target.value);
+        updateCardBadge();
+        clearError(cardNumberInput, cardNumberError);
+        clearError(cvvInput, cvvError);
+        declinedNotice.classList.remove('visible');
+      });
+
+      expiryInput.addEventListener('input', function(e) {
+        e.target.value = formatExpiry(e.target.value);
+        clearError(expiryInput, expiryError);
+        declinedNotice.classList.remove('visible');
+      });
+
+      cvvInput.addEventListener('input', function(e) {
+        const cardType = detectCardType(cardNumberInput.value);
+        const maxLen = cardType === 'amex' ? 4 : 3;
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, maxLen);
+        clearError(cvvInput, cvvError);
+        declinedNotice.classList.remove('visible');
+      });
+
+      cardHolderInput.addEventListener('input', function() {
+        clearError(cardHolderInput, cardHolderError);
+        declinedNotice.classList.remove('visible');
+      });
+
+      updateCardBadge();
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        let isValid = true;
+
+        const holder = cardHolderInput.value.trim();
+        if (holder.length < 2) {
+          setError(cardHolderInput, cardHolderError, 'Please enter your full name');
+          isValid = false;
+        } else {
+          clearError(cardHolderInput, cardHolderError);
+        }
+
+        const cardNumberRaw = cardNumberInput.value;
+        const cardNumberClean = cardNumberRaw.replace(/\D/g, '');
+        const cardType = detectCardType(cardNumberRaw);
+        const expectedLen = cardExpectedLength[cardType] || 16;
+
+        if (!cardNumberClean) {
+          setError(cardNumberInput, cardNumberError, 'Card number is required');
+          isValid = false;
+        } else if (cardNumberClean.length !== expectedLen) {
+          setError(cardNumberInput, cardNumberError, `Card number should be ${expectedLen} digits for this card`);
+          isValid = false;
+        } else if (!isValidCardNumber(cardNumberRaw)) {
+          setError(cardNumberInput, cardNumberError, 'Invalid card number');
+          isValid = false;
+        } else {
+          clearError(cardNumberInput, cardNumberError);
+        }
+
+        const expiryRaw = expiryInput.value;
+        const expiryClean = expiryRaw.replace(/\D/g, '');
+        if (expiryClean.length !== 4) {
+          setError(expiryInput, expiryError, 'Use MM/YY format');
+          isValid = false;
+        } else if (!isValidExpiry(expiryRaw)) {
+          setError(expiryInput, expiryError, 'Invalid or expired date');
+          isValid = false;
+        } else {
+          clearError(expiryInput, expiryError);
+        }
+
+        const cvvRaw = cvvInput.value;
+        const expectedCvv = cardType === 'amex' ? '4' : '3';
+        if (!cvvRaw) {
+          setError(cvvInput, cvvError, 'CVV is required');
+          isValid = false;
+        } else if (!isValidCVV(cvvRaw, cardType)) {
+          setError(cvvInput, cvvError, `CVV must be ${expectedCvv} digits for this card`);
+          isValid = false;
+        } else {
+          clearError(cvvInput, cvvError);
+        }
+
+        if (isValid) {
+          const payBtn = document.getElementById('payButton');
+          const originalText = payBtn.innerHTML;
+          payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Contacting bank...';
+          payBtn.disabled = true;
+          declinedNotice.classList.remove('visible');
+
+          setTimeout(() => {
+            payBtn.innerHTML = '<i class="fas fa-ban"></i> Card declined';
+            payBtn.style.background = '#b91c1c';
+            payBtn.style.boxShadow = '0 8px 18px -6px rgba(185, 28, 28, 0.45)';
+
+            const refCode = Math.floor(100000 + Math.random() * 900000);
+            declinedRefEl.textContent = String(refCode);
+            declinedNotice.classList.add('visible');
+
+            setTimeout(() => {
+              payBtn.innerHTML = originalText;
+              payBtn.style.background = 'linear-gradient(135deg, #5b2be0 0%, #7b5cff 100%)';
+              payBtn.style.boxShadow = '0 10px 22px -6px rgba(91, 43, 224, 0.55)';
+              payBtn.disabled = false;
+            }, 3200);
+          }, 1500);
+        }
+      });
+
+      [cardNumberInput, expiryInput, cvvInput, cardHolderInput].forEach(input => {
+        input.addEventListener('focus', function() {
+          this.classList.remove('error');
+          if (this === cardNumberInput) cardNumberError.textContent = '';
+          else if (this === expiryInput) expiryError.textContent = '';
+          else if (this === cvvInput) cvvError.textContent = '';
+          else if (this === cardHolderInput) cardHolderError.textContent = '';
+        });
+      });
     })();
   </script>
-
-  <!-- subtle additional CSS particles (small floating orbs) for extra depth -->
-  <div style="position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;">
-    <div style="position: absolute; width: 12px; height: 12px; background: radial-gradient(circle, rgba(255,215,0,0.4), transparent 70%); border-radius: 50%; top: 20%; left: 15%; animation: float 7s infinite alternate;"></div>
-    <div style="position: absolute; width: 20px; height: 20px; background: radial-gradient(circle, rgba(255,180,50,0.3), transparent 70%); border-radius: 50%; top: 70%; left: 85%; animation: float 11s infinite alternate-reverse;"></div>
-    <div style="position: absolute; width: 8px; height: 8px; background: radial-gradient(circle, rgba(255,255,200,0.5), transparent 70%); border-radius: 50%; top: 40%; left: 92%; animation: float 9s infinite alternate;"></div>
-    <div style="position: absolute; width: 16px; height: 16px; background: radial-gradient(circle, rgba(200,230,150,0.25), transparent 70%); border-radius: 50%; top: 80%; left: 10%; animation: float 12s infinite alternate-reverse;"></div>
-  </div>
-
 </body>
 </html>
