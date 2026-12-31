@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Receipt | Educational Demo</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f5f7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    /* Main receipt container */
+    .receipt-wrapper {
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* Top "Paytm" logo simulation */
+    .brand-header {
+      text-align: center;
+      padding: 0.5rem 0 0.2rem 0;
+    }
+
+    .brand-header .brand-text {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #002970;
+      line-height: 1;
+    }
+
+    .brand-header .brand-text span {
+      color: #00baf2;
+    }
+
+    /* Main blue card */
+    .success-card {
+      background: #e8f4fd;
+      border-radius: 24px;
+      padding: 2rem 1.5rem 1.8rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.12);
+    }
+
+    .success-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, #00baf2 0%, #002970 100%);
+    }
+
+    .success-card .status-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 0.6rem;
+    }
+
+    .success-card .amount-display {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .success-card .amount-display .check-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #1db954;
+      border-radius: 50%;
+      color: white;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 10px rgba(29, 185, 84, 0.35);
+      flex-shrink: 0;
+    }
+
+    .success-card .amount-in-words {
+      font-size: 0.88rem;
+      color: #4a5568;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      padding: 0 0.5rem;
+      word-break: break-word;
+    }
+
+    .success-card .payment-to-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      display: inline-flex;
+      margin-top: 0.3rem;
+    }
+
+    .success-card .payment-to-line i {
+      font-size: 1rem;
+      color: #002970;
+    }
+
+    /* White details card */
+    .details-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 1.8rem 1.6rem;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.1);
+      border: 1px solid #eef0f4;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .detail-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .detail-value {
+      font-size: 0.88rem;
+      color: #3d4a5c;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .detail-value .sub-line {
+      display: block;
+      font-size: 0.85rem;
+      color: #4a5568;
+      margin-top: 0.15rem;
+    }
+
+    .detail-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #e8e6f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5b3fd1;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      border: 1.5px solid #d8d4f0;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1.5px dashed #d9dce3;
+      margin: 1rem 0;
+    }
+
+    .upi-ref-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      margin-top: 0.6rem;
+    }
+
+    .upi-ref-row .ref-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .upi-ref-row .ref-value {
+      font-size: 0.9rem;
+      color: #3d4a5c;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .upi-ref-row .ref-value .dummy-mask {
+      background: #1db954;
+      color: transparent;
+      border-radius: 6px;
+      padding: 0.15rem 0.4rem;
+      user-select: none;
+      display: inline-block;
+      line-height: 1.3;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .upi-ref-row .ref-value .dummy-mask.dark {
+      background: #1db954;
+    }
+
+    .timestamp {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .timestamp i {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    /* Footer branding */
+    .footer-branding {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.8rem 0 0.2rem 0;
+      color: #4a5568;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .footer-branding .powered-by {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .footer-branding .powered-by i {
+      font-size: 1.2rem;
+      color: #002970;
+    }
+
+    .footer-branding .upi-logo {
+      font-weight: 800;
+      color: #002970;
+      letter-spacing: 0.03em;
+      font-size: 0.85rem;
+    }
+
+    .footer-branding .sbi-logo {
+      font-weight: 700;
+      color: #1a1a2e;
+      font-size: 0.85rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 450px) {
+      .success-card .amount-display {
+        font-size: 2.1rem;
+      }
+      .success-card .amount-display .check-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+      }
+      .details-card {
+        padding: 1.4rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-wrapper">
+    <!-- Brand Header -->
+    <div class="brand-header">
+      <div class="brand-text">pay<span>tm</span></div>
+    </div>
+
+    <!-- Blue Success Card -->
+    <div class="success-card">
+      <div class="status-title">Paid Successfully</div>
+      <div class="amount-display">
+        <span id="amountDisplay">$0.00</span>
+        <span class="check-badge"><i class="fas fa-check"></i></span>
+      </div>
+      <div class="amount-in-words" id="amountInWords">Zero Dollars Only</div>
+      <div class="payment-to-line">
+        <i class="fas fa-comment-dollar"></i>
+        <span>Payment to <span id="merchantName">HOSTINGERPTELTD</span></span>
+      </div>
+    </div>
+
+    <!-- White Details Card -->
+    <div class="details-card">
+      <div class="detail-row">
+        <div class="detail-left">
+          <div class="detail-label">To: <span id="toName">Hostinger Pte Ltd</span></div>
+          <div class="detail-value">
+            UPI ID: <span id="toUpiId">hostingerpteltd184.rzp@icici</span>
+          </div>
+        </div>
+        <div class="detail-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="detail-row">
+        <div class="detail-left">
+          <div class="detail-label">From: <span class="dummy-mask" id="fromNameMask">John Doe</span></div>
+          <div class="detail-value">
+            <span id="fromBank">HDFC Bank</span> - <span class="dummy-mask" id="fromAccountMask">XXXX 1234</span>
+          </div>
+        </div>
+        <div class="detail-avatar">
+          <i class="fas fa-user-circle"></i>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="upi-ref-row">
+        <div class="ref-label">UPI Ref No: <span class="dummy-mask" id="upiRefMask">435621789012</span></div>
+        <div class="timestamp" id="timestampDisplay">
+          <i class="far fa-clock"></i> 04:30 PM, 21 Dec 2024
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Branding -->
+    <div class="footer-branding">
+      <span>Powered by</span>
+      <span class="upi-logo">UPI</span>
+      <span>|</span>
+      <span class="sbi-logo"><i class="fas fa-university" style="font-size:0.8rem;"></i> SBI</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ============================================================
+      // CONFIGURABLE CONSTANTS – change these to update the receipt
+      // ============================================================
+      const CONFIG = {
+        amount: 461.42,                  // Amount to display (e.g. 4829.98)
+        currencySymbol: '$',              // Currency symbol
+        merchantName: 'HOSTINGERPTELTD',  // Merchant name in the blue card
+        toName: 'Hostinger Pte Ltd',      // Recipient name in details
+        toUpiId: 'hostingerpteltd184.rzp@icici',
+        fromName: 'Bukenya Huzaifa',             // Dummy sender name
+        fromBank: 'DTB Bank',            // Sender bank
+        fromAccount: '5316 9226 2106 7100',         // Dummy account mask
+        upiRef: '435621789012',           // Dummy UPI ref
+        date: '31 Dec 2026',              // Date string
+        time: '03:30 AM'                  // Time string
+      };
+
+      // ============================================================
+      // NUMBER TO WORDS CONVERTER (supports cents/paise)
+      // ============================================================
+      function numberToWords(num) {
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                      'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+                      'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function convertWhole(n) {
+          if (n === 0) return 'Zero';
+          let words = '';
+
+          function chunk(num) {
+            if (num === 0) return '';
+            let str = '';
+            const hundred = Math.floor(num / 100);
+            const remainder = num % 100;
+
+            if (hundred > 0) {
+              str += ones[hundred] + ' Hundred';
+              if (remainder > 0) str += ' ';
+            }
+            if (remainder > 0) {
+              if (remainder < 20) {
+                str += ones[remainder];
+              } else {
+                const ten = Math.floor(remainder / 10);
+                const one = remainder % 10;
+                str += tens[ten] + (one > 0 ? '-' + ones[one] : '');
+              }
+            }
+            return str;
+          }
+
+          // Handle billions, millions, thousands
+          const billion = Math.floor(n / 1e9);
+          const million = Math.floor((n % 1e9) / 1e6);
+          const thousand = Math.floor((n % 1e6) / 1e3);
+          const remainder = n % 1e3;
+
+          if (billion > 0) words += chunk(billion) + ' Billion ';
+          if (million > 0) words += chunk(million) + ' Million ';
+          if (thousand > 0) words += chunk(thousand) + ' Thousand ';
+          if (remainder > 0) words += chunk(remainder);
+
+          return words.trim();
+        }
+
+        const wholePart = Math.floor(num);
+        const centsPart = Math.round((num - wholePart) * 100);
+
+        let result = convertWhole(wholePart);
+        result += (wholePart === 1 ? ' Dollar' : ' Dollars');
+
+        if (centsPart > 0) {
+          result += ' and ' + convertWhole(centsPart);
+          result += (centsPart === 1 ? ' Cent' : ' Cents');
+        }
+
+        return result + ' Only';
+      }
+
+      // ============================================================
+      // FORMAT HELPERS
+      // ============================================================
+      function formatAmount(amount, symbol) {
+        // Format with commas and 2 decimals
+        const formatted = amount.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return symbol + formatted;
+      }
+
+      // ============================================================
+      // RENDER RECEIPT
+      // ============================================================
+      function renderReceipt() {
+        // 1. Amount
+        document.getElementById('amountDisplay').textContent =
+          formatAmount(CONFIG.amount, CONFIG.currencySymbol);
+
+        // 2. Amount in words
+        document.getElementById('amountInWords').textContent =
+          numberToWords(CONFIG.amount);
+
+        // 3. Merchant & recipient info
+        document.getElementById('merchantName').textContent = CONFIG.merchantName;
+        document.getElementById('toName').textContent = CONFIG.toName;
+        document.getElementById('toUpiId').textContent = CONFIG.toUpiId;
+
+        // 4. Sender info
+        document.getElementById('fromNameMask').textContent = CONFIG.fromName;
+        document.getElementById('fromBank').textContent = CONFIG.fromBank;
+        document.getElementById('fromAccountMask').textContent = CONFIG.fromAccount;
+
+        // 5. UPI Ref
+        document.getElementById('upiRefMask').textContent = CONFIG.upiRef;
+
+        // 6. Timestamp
+        document.getElementById('timestampDisplay').innerHTML =
+          `<i class="far fa-clock"></i> ${CONFIG.time}, ${CONFIG.date}`;
+      }
+
+      // Initial render
+      renderReceipt();
+
+      // Optional: expose CONFIG globally for easy editing from console (educational)
+      window.receiptConfig = CONFIG;
+      window.renderReceipt = renderReceipt;
+    })();
+  </script>
+
+</body>
+</html>
